@@ -1,0 +1,31 @@
+import string
+from collections import Counter
+
+def read_file(filepath):
+    with open(filepath, 'r', encoding='utf-8') as f:
+        content = f.read()
+    return content
+
+def clean_text(text):
+    text = text.lower()
+    #把每个标点符号变成空格，和直接删除标点符号相比避免单词连起来的情况
+    translator = str.maketrans({ch: ' ' for ch in string.punctuation})
+    text = text.translate(translator)
+    return text
+
+def count_words(cleaned_text):
+    words = cleaned_text.split()
+    return Counter(words)
+
+def get_top_words(counter, n):
+    #取出出现次数最多的前 n 个词
+    return counter.most_common(n)
+
+def format_output(top_words, filename="", top_n=10):
+    """将高频词列表格式化为易读的字符串"""
+    lines = [f"📊 《{filename}》词频统计（Top {top_n}）:"]
+    lines.append("-" * 40)
+    for i, (word, count) in enumerate(top_words, 1):
+        # 左对齐，单词占15个字符宽度，保证对齐
+        lines.append(f"{i:2}. {word:<15} ({count})")
+    return "\n".join(lines)
