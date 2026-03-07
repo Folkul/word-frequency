@@ -9,9 +9,16 @@ STOPWORDS = {
 }
 
 def read_file(filepath):
-    with open(filepath, 'r', encoding='utf-8') as f:
-        content = f.read()
-    return content
+    try:
+        with open(filepath, 'r', encoding='utf-8') as f:
+            return f.read()
+    except FileNotFoundError:
+        print(f"错误：文件 '{filepath}' 未找到。")
+    except PermissionError:
+        print(f"错误：没有权限读取文件 '{filepath}'。")
+    except Exception as e:
+        print(f"读取文件时发生未知错误：{e}")
+    return ""   # 返回空字符串，主程序检测到空则退出
 
 def clean_text(text):
     text = text.lower()
