@@ -1,6 +1,13 @@
 import string
 from collections import Counter
 
+# 停用词集合
+STOPWORDS = {
+    'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+    'in', 'on', 'at', 'to', 'for', 'with', 'by', 'from', 'of', 'and', 'or', 'but',
+    'i', 'you', 'he', 'she', 'it', 'we', 'they', 'my', 'your', 'his', 'her'
+}
+
 def read_file(filepath):
     with open(filepath, 'r', encoding='utf-8') as f:
         content = f.read()
@@ -8,13 +15,19 @@ def read_file(filepath):
 
 def clean_text(text):
     text = text.lower()
+    keep = "'-"  # 保留撇号和连字符
+    to_remove = ''.join(ch for ch in string.punctuation if ch not in keep)
     #把每个标点符号变成空格，和直接删除标点符号相比避免单词连起来的情况
-    translator = str.maketrans({ch: ' ' for ch in string.punctuation})
+    translator = str.maketrans({ch: ' ' for ch in to_remove})
     text = text.translate(translator)
     return text
 
 def count_words(cleaned_text):
     words = cleaned_text.split()
+    # 过滤停用词
+    words = [w for w in words if w not in STOPWORDS]
+    #过滤掉上续两个的纯标点
+    words = [w for w in words if any(c.isalpha() for c in w)]
     return Counter(words)
 
 def get_top_words(counter, n):
